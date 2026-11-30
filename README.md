@@ -15,7 +15,7 @@ It supports two complementary matching methods:
 - **Zero-dependency CLI layer** (`cli_utils.R`) — a small base-R argument parser (flags, types, choices, subcommands, `--help`) written without `optparse`/`argparse`, so the pipeline has no CLI-framework dependency at all.
 - **Cross-build/strand harmonization** — detects allele-flip vs. direct-match vs. mismatch between two genome builds using strand complementation logic, before filesets are merged.
 - **End-to-end bioinformatics tooling integration** — drives `plink2` and `bcftools` through a VCF-merge round trip, with a `--dry-run` mode that prints every shell command without executing it, and a `--sbatch` mode that emits a ready-to-submit SLURM script for HPC clusters.
-- **Fully covered by a synthetic, pure-R test suite** (`tests/test_pipeline.R`) — exercises every script and CLI mode end-to-end with no external binaries required; see [Testing & Verification Status](#testing--verification-status).
+- **Synthetic, pure-R test suite** (`tests/test_pipeline.R`) — exercises every script's CLI surface with no external binaries required; `merge_and_king.R`'s actual `plink2`/`bcftools` calls are covered only via its `--dry-run` command-emission path, not real execution — see [Testing & Verification Status](#testing--verification-status) for the HPC caveat.
 
 ## Requirements
 
