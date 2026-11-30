@@ -1,11 +1,21 @@
 # Identity Check Pipeline (R)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A self-contained R pipeline for genotype-based sample identity verification, cross-cohort matching, and replicate/duplicate detection across PLINK filesets and `.raw` dosage exports.
 
 It supports two complementary matching methods:
 
 1. **Genotype-concordance engine** (`run_identity_check.R` / `identity_check_engine.R`) — computes all-pairs genotype concordance via one-hot matrix multiplication over shared, non-ambiguous SNPs exported with `plink2 --export A`.
 2. **KING-robust kinship pipeline** (`merge_and_king.R` / `king_identity_check.R`) — merges two PLINK filesets (with optional cross-build harmonization via `harmonize_build.R`), computes `--make-king-table` kinship via `plink2` and `bcftools`, and classifies matches or sweeps for undeclared duplicates.
+
+## Highlights
+
+- **All-pairs concordance via one-hot matrix multiplication** — genotype classes (`0`/`1`/`2`) are one-hot encoded and compared with `tcrossprod`, turning an $O(n^2 \times p)$ pairwise comparison into a handful of matrix products.
+- **Zero-dependency CLI layer** (`cli_utils.R`) — a small base-R argument parser (flags, types, choices, subcommands, `--help`) written without `optparse`/`argparse`, so the pipeline has no CLI-framework dependency at all.
+- **Cross-build/strand harmonization** — detects allele-flip vs. direct-match vs. mismatch between two genome builds using strand complementation logic, before filesets are merged.
+- **End-to-end bioinformatics tooling integration** — drives `plink2` and `bcftools` through a VCF-merge round trip, with a `--dry-run` mode that prints every shell command without executing it, and a `--sbatch` mode that emits a ready-to-submit SLURM script for HPC clusters.
+- **Fully covered by a synthetic, pure-R test suite** (`tests/test_pipeline.R`) — exercises every script and CLI mode end-to-end with no external binaries required; see [Testing & Verification Status](#testing--verification-status).
 
 ## Requirements
 
