@@ -270,7 +270,7 @@ main <- function() {
     opt_def("--sbatch-out", "sbatch_out", help = "Write sbatch script to file instead of stdout"),
     opt_def("--r-module", "r_module", help = "Optional R environment module name for sbatch (e.g. r/4.3.0)"),
     opt_def("--job-name", "job_name", default = "merge_and_king", help = "SLURM job name"),
-    opt_def("--partition", "partition", default = "interruptible_cpu", help = "SLURM partition"),
+    opt_def("--partition", "partition", default = "cpu", help = "SLURM partition"),
     opt_def("--time", "time", default = "06:00:00", help = "SLURM walltime"),
     opt_def("--mem", "mem", default = "32G", help = "SLURM memory"),
     opt_def("--log-dir", "log_dir", default = ".", help = "SLURM log directory")

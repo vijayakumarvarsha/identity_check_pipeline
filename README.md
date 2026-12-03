@@ -9,6 +9,12 @@ It supports two complementary matching methods:
 1. **Genotype-concordance engine** (`run_identity_check.R` / `identity_check_engine.R`) — computes all-pairs genotype concordance via one-hot matrix multiplication over shared, non-ambiguous SNPs exported with `plink2 --export A`.
 2. **KING-robust kinship pipeline** (`merge_and_king.R` / `king_identity_check.R`) — merges two PLINK filesets (with optional cross-build harmonization via `harmonize_build.R`), computes `--make-king-table` kinship via `plink2` and `bcftools`, and classifies matches or sweeps for undeclared duplicates.
 
+## Background
+
+This started as a one-off check for a recurring problem in longitudinal cohort studies: a cohort gets genotyped once, then re-genotyped years later on a different array/build as new samples are added, and the two genotyping rounds need to be confirmed as referring to the same people before any downstream analysis treats them as linked. Manual ID reconciliation (matching study IDs across the legacy and current manifests) answers "do the labels match?" but not "is the genetic data actually the same person?" — mislabeling, sample swaps, and manifest-entry errors can all produce a clean ID match on the wrong sample, or a mismatch on the right one.
+
+The pipeline answers that second question directly from the genotype data: it cross-checks a legacy genotyped dataset against a newer genotyped dataset of the (nominally) same cohort, using genotype concordance and/or KING-robust kinship rather than trusting declared IDs alone, and flags cases where the genetic evidence and the manifest disagree. The original version was written for one specific legacy-vs-current dataset pair; this R port generalizes the CLI, manifest parsing, and build-harmonization steps so it can be pointed at any two PLINK filesets without cohort-specific code.
+
 ## Highlights
 
 - **All-pairs concordance via one-hot matrix multiplication** — genotype classes (`0`/`1`/`2`) are one-hot encoded and compared with `tcrossprod`, turning an $O(n^2 \times p)$ pairwise comparison into a handful of matrix products.
@@ -225,17 +231,17 @@ Converts an Excel sample manifest into the two headerless TSVs consumed by `run_
 ```bash
 # Direct capture (regex capture group IS the declared identity)
 Rscript scripts/parse_manifests.R \
-  --manifest glacier_samples.xlsx --sheet samples \
-  --id-col CF_ID --uid-col uniqueID --uid-regex '^GLACIER-(TG\d+|CG\d+)$' \
-  --out-prefix work/glacier
+  --manifest study_a_samples.xlsx --sheet samples \
+  --id-col SAMPLE_ID --uid-col uniqueID --uid-regex '^STUDY_A-(TG\d+|CG\d+)$' \
+  --out-prefix work/study_a
 
 # Linkage-table indirection (regex capture resolves through a linkage workbook)
 Rscript scripts/parse_manifests.R \
-  --manifest icicle_samples.xlsx --sheet confluence_study_return_gsa_sam \
-  --id-col CF_ID --uid-col uniqueID --uid-regex '^ICICLE-(.+)$' \
+  --manifest study_b_samples.xlsx --sheet sample_sheet \
+  --id-col SAMPLE_ID --uid-col uniqueID --uid-regex '^STUDY_B-(.+)$' \
   --linkage-file linkage.xlsx --linkage-sheet "STUDYID and ChipID" \
-  --linkage-key-col iCOGSID --linkage-val-col STUDYID \
-  --out-prefix work/icicle
+  --linkage-key-col LINKAGE_ID --linkage-val-col STUDYID \
+  --out-prefix work/study_b
 ```
 
 Produces:

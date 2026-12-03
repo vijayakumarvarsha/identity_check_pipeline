@@ -6,11 +6,11 @@
 #
 # Usage:
 #   Rscript parse_manifests.R \
-#     --manifest ICICLE_gsa_samples.xlsx --sheet confluence_study_return_gsa_sam \
-#     --id-col CF_ID --uid-col uniqueID --uid-regex '^ICICLE-(.+)$' \
-#     --linkage-file "StudyID linkage_JT.xlsx" --linkage-sheet "STUDYID and ChipID" \
-#     --linkage-key-col iCOGSID --linkage-val-col STUDYID \
-#     --out-prefix work/icicle
+#     --manifest study_samples.xlsx --sheet sample_sheet \
+#     --id-col SAMPLE_ID --uid-col uniqueID --uid-regex '^COHORT-(.+)$' \
+#     --linkage-file study_linkage.xlsx --linkage-sheet "STUDYID and ChipID" \
+#     --linkage-key-col LINKAGE_ID --linkage-val-col STUDYID \
+#     --out-prefix work/cohort
 
 suppressPackageStartupMessages(library(readxl))
 
@@ -169,7 +169,7 @@ main <- function() {
   spec <- list(
     opt_def("--manifest", "manifest", required = TRUE, help = "Excel manifest path (.xlsx)"),
     opt_def("--sheet", "sheet", required = TRUE, help = "Worksheet name in --manifest"),
-    opt_def("--id-col", "id_col", required = TRUE, help = "Column holding sample ID (e.g. CF_ID)"),
+    opt_def("--id-col", "id_col", required = TRUE, help = "Column holding sample ID (e.g. SAMPLE_ID)"),
     opt_def("--uid-col", "uid_col", required = TRUE, help = "Column holding declared-identity/group-key string"),
     opt_def("--uid-regex", "uid_regex", required = TRUE, help = "PCRE regex with one capture group applied to --uid-col"),
     opt_def("--linkage-file", "linkage_file", help = "Optional Excel linkage spreadsheet"),

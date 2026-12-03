@@ -175,7 +175,7 @@ calibrate <- function(kin0_df, known_pair_keys, thresh = THRESH) {
   msg("  found in kin0: %d, missing (not compared, e.g. QC-excluded): %d", length(found), missing)
   if (length(found) > 0L) {
     below <- sum(found < thresh)
-    med <- found[length(found) %/% 2L + 1L]
+    med <- stats::median(found)
     msg("  kinship range: min=%.4f median=%.4f max=%.4f", found[1L], med, found[length(found)])
     msg("  known pairs BELOW thresh=%g (would be missed): %d/%d", thresh, below, length(found))
     if (below > 0L) {

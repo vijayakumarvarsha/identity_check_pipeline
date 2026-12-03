@@ -57,21 +57,27 @@ load_raw <- function(path) {
   list(ids = ids, rsids = rsids, allele = counted_allele, geno = geno)
 }
 
-align_to <- function(reference, other) {
-  if (anyDuplicated(reference$rsids)) {
-    stop("duplicate rsIDs in reference!", call. = FALSE)
+#   target: the dataset whose SNP order/allele coding the result is aligned to
+#   source: the dataset being reordered and allele-flipped to match `target`
+# Note: at the call site in run_identity_check.R, `target` is bound to the
+# (opposite) `query` variable and `source` to `reference` -- align_to()'s
+# parameter names describe each dataset's role in this function, not which
+# cohort it is in the caller.
+align_to <- function(target, source) {
+  if (anyDuplicated(target$rsids)) {
+    stop("duplicate rsIDs in target!", call. = FALSE)
   }
-  if (anyDuplicated(other$rsids)) {
-    stop("duplicate rsIDs in other!", call. = FALSE)
+  if (anyDuplicated(source$rsids)) {
+    stop("duplicate rsIDs in source!", call. = FALSE)
   }
-  if (!setequal(reference$rsids, other$rsids)) {
+  if (!setequal(target$rsids, source$rsids)) {
     stop("rsID SET differs between the two .raw files!", call. = FALSE)
   }
 
-  reorder <- match(reference$rsids, other$rsids)
-  geno <- other$geno[, reorder, drop = FALSE]
-  allele <- other$allele[reorder]
-  flip <- reference$allele != allele
+  reorder <- match(target$rsids, source$rsids)
+  geno <- source$geno[, reorder, drop = FALSE]
+  allele <- source$allele[reorder]
+  flip <- target$allele != allele
   if (any(flip)) {
     geno[, flip] <- 2.0 - geno[, flip]
   }

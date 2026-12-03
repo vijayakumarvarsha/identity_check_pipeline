@@ -272,8 +272,8 @@ run_test("parse_manifests direct and linkage modes", function(tmp) {
   out_dir_prefix <- file.path(tmp, "direct")
   res1 <- run_rscript("parse_manifests.R", c(
     "--manifest", manifest_xlsx, "--sheet", "samples",
-    "--id-col", "CF_ID", "--uid-col", "uniqueID",
-    "--uid-regex", "^ICICLE-(.+)$", "--out-prefix", out_dir_prefix
+    "--id-col", "SAMPLE_ID", "--uid-col", "uniqueID",
+    "--uid-regex", "^COHORT-(.+)$", "--out-prefix", out_dir_prefix
   ))
   assert_equal(res1$status, 0L, "parse_manifests direct exit status")
   assert_equal(
@@ -290,10 +290,10 @@ run_test("parse_manifests direct and linkage modes", function(tmp) {
   out_lnk_prefix <- file.path(tmp, "linked")
   res2 <- run_rscript("parse_manifests.R", c(
     "--manifest", manifest_xlsx, "--sheet", "samples",
-    "--id-col", "CF_ID", "--uid-col", "uniqueID",
-    "--uid-regex", "^ICICLE-(.+)$",
+    "--id-col", "SAMPLE_ID", "--uid-col", "uniqueID",
+    "--uid-regex", "^COHORT-(.+)$",
     "--linkage-file", linkage_xlsx, "--linkage-sheet", "linkage",
-    "--linkage-key-col", "iCOGSID", "--linkage-val-col", "STUDYID",
+    "--linkage-key-col", "LINKAGE_ID", "--linkage-val-col", "STUDYID",
     "--out-prefix", out_lnk_prefix
   ))
   assert_equal(res2$status, 0L, "parse_manifests linkage exit status")
